@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSIOBMAX - VUA MOD 2026 - BY SENSIOB53</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;700;900&display=swap');
+        :root { --blue: #3b82f6; --bg: #020617; }
+        body { background: var(--bg); font-family: 'Inter', sans-serif; color: white; overflow: hidden; height: 100vh; margin: 0; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(59, 130, 246, 0.2); }
+        .popup { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.96); z-index: 9999; display: none; align-items: center; justify-content: center; opacity: 0; transition: 0.4s; }
+        .popup.active { display: flex; opacity: 1; }
+        .product-card { transition: 0.4s; border-left: 6px solid var(--blue); position: relative; overflow: hidden; }
+        .product-card:hover { transform: translateX(10px); background: rgba(59, 130, 246, 0.1); }
+        .marquee-top { white-space: nowrap; overflow: hidden; background: rgba(59, 130, 246, 0.1); padding: 12px 0; border-bottom: 2px solid rgba(59, 130, 246, 0.3); }
+        .marquee-inner { display: inline-block; animation: marquee-anim 25s linear infinite; font-size: 11px; font-weight: 900; color: #fbbf24; }
+        @keyframes marquee-anim { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .tab-btn.active { color: var(--blue); border-bottom: 3px solid var(--blue); opacity: 1; }
+        .tab-btn { opacity: 0.5; padding-bottom: 10px; font-weight: 900; font-size: 11px; }
+        .admin-glow { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg" class="fixed inset-0 -z-10 opacity-30"></canvas>
+
+    <div id="welcome-popup" class="popup active">
+        <div class="glass w-[92%] max-w-[450px] p-10 rounded-[3rem] text-center border-yellow-500/50 border-2">
+            <h2 class="font-cyber text-2xl text-yellow-500 font-black mb-6 uppercase italic">HỆ THỐNG SENSIOBMAX</h2>
+            <div class="text-left space-y-4 text-[12px] font-bold text-gray-300">
+                <p>🕒 Hoạt động: <span class="text-white">08:00 - 24:00</span></p>
+                <p>💰 Nạp tiền: <span class="text-blue-400">BANK TỰ ĐỘNG (30S)</span></p>
+                <p class="text-red-400 italic text-center mt-4">⚠️ Mọi lỗi liên hệ Admin ngay ☎</p>
+            </div>
+            <button onclick="closePopup('welcome-popup')" class="w-full bg-yellow-600 py-5 rounded-[2rem] font-black text-xs uppercase mt-8">VÀO TRANG CHỦ</button>
+        </div>
+    </div>
+
+    <div id="main-content" class="h-screen flex flex-col">
+        <header class="p-5 flex items-center justify-between glass sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center font-cyber font-black text-xl italic">S</div>
+                <h1 class="text-xl font-black font-cyber text-blue-500 italic">SENSIOBMAX</h1>
+            </div>
+            <div class="text-right">
+                <p id="user-balance" class="text-lg font-black text-yellow-500 font-cyber">0đ</p>
+                <p id="display-name" class="text-[8px] text-gray-500 uppercase font-black">MEMBER</p>
+            </div>
+        </header>
+
+        <div class="marquee-top">
+            <div class="marquee-inner">
+                🔥 TOP NẠP: Nguyễn Hùng (2.000k) 🏆 Trần Tâm (1.500k) 🏆 Lê Việt (1.200k) 🏆 Phạm Bảo (950k) 🏆 Hoàng Tuấn (500k) 🏆 NHẠC ĐANG PHÁT: MIXTAPE ZOMBIE V4 🔥
+            </div>
+        </div>
+
+        <div class="hidden">
+            <iframe id="youtube-audio" width="0" height="0" src="https://www.youtube.com/embed/FlU6ZEwUHz8?autoplay=1&loop=1&playlist=FlU6ZEwUHz8" frameborder="0" allow="autoplay"></iframe>
+        </div>
+
+        <main class="flex-1 overflow-y-auto p-5 space-y-8 pb-40">
+            <div class="glass p-6 rounded-[2.5rem]">
+                <p class="text-[10px] font-black text-blue-500 uppercase mb-4 italic">📊 Dòng tiền hệ thống (Live)</p>
+                <canvas id="cashChart" height="110"></canvas>
+            </div>
+
+            <div class="glass p-8 rounded-[2.5rem] border-t-2 border-yellow-500/40">
+                <p class="text-[10px] font-black text-yellow-500 uppercase mb-4">🎫 NHẬP MÃ CTV / ADMIN</p>
+                <div class="flex gap-3">
+                    <input type="text" id="redeem-input" placeholder="Mã bí mật..." class="flex-1 bg-white/5 border border-white/10 p-4 rounded-2xl outline-none font-mono text-sm uppercase">
+                    <button onclick="checkRedeem()" class="bg-yellow-600 px-8 rounded-2xl font-black text-[11px]">NHẬN</button>
+                </div>
+            </div>
+
+            <div class="flex gap-8 border-b border-white/5 px-4">
+                <button onclick="switchTab('free')" id="tab-free" class="tab-btn active">FREE (3)</button>
+                <button onclick="switchTab('adr')" id="tab-adr" class="tab-btn">ANDROID VIP (10)</button>
+                <button onclick="switchTab('ios')" id="tab-ios" class="tab-btn">IOS VIP (10)</button>
+            </div>
+
+            <div id="file-container" class="space-y-5"></div>
+        </main>
+
+        <nav class="fixed bottom-0 inset-x-0 glass grid grid-cols-5 p-5 border-t border-blue-600/20 z-50 rounded-t-[2.5rem]">
+            <button onclick="openMenu('qr-popup')" class="flex flex-col items-center"><div class="text-2xl">💰</div><p class="text-[7px] font-black mt-1">Nạp Tiền</p></button>
+            <button onclick="alert('Bảo trì!')" class="flex flex-col items-center"><div class="text-2xl">💳</div><p class="text-[7px] font-black mt-1">Thẻ Cào</p></button>
+            <button id="admin-btn" onclick="openMenu('admin-panel')" class="hidden flex flex-col items-center"><div class="text-2xl admin-glow">🛡️</div><p class="text-[7px] font-black text-red-500 mt-1">ADMIN</p></button>
+            <button onclick="alert('User: Guest\nSố dư: 0đ')" class="flex flex-col items-center"><div class="text-2xl">👤</div><p class="text-[7px] font-black mt-1">Cá Nhân</p></button>
+            <button onclick="window.location.href='https://zalo.me/0397208110'" class="flex flex-col items-center"><div class="text-2xl">☎</div><p class="text-[7px] font-black mt-1">Hỗ Trợ</p></button>
+        </nav>
+    </div>
+
+    <div id="admin-panel" class="popup">
+        <div class="glass w-[90%] p-8 rounded-[3rem]">
+            <h3 class="text-red-500 font-black mb-4">ADMIN PANEL - MÃ NẠP</h3>
+            <div id="admin-codes-list" class="h-60 overflow-y-auto font-mono text-[10px] text-blue-400 bg-black/40 p-4 rounded-xl"></div>
+            <button onclick="closePopup('admin-panel')" class="w-full bg-red-600 py-4 mt-6 rounded-2xl font-black">ĐÓNG</button>
+        </div>
+    </div>
+
+    <div id="qr-popup" class="popup">
+        <div class="glass w-[85%] p-8 rounded-[3rem] text-center">
+            <h3 class="font-cyber text-blue-500 text-xs mb-4">MB BANK - NGUYEN QUOC HUY</h3>
+            <img src="https://img.vietqr.io/image/MB-0397208110-compact2.jpg?amount=50000&addInfo=NAPTIEN" class="w-full rounded-3xl border-2 border-blue-500 mb-6 shadow-2xl">
+            <button onclick="closePopup('qr-popup')" class="w-full bg-blue-600 py-4 rounded-2xl font-black">XÁC NHẬN</button>
+        </div>
+    </div>
+
+    <script>
+        let balance = 0;
+        let currentTab = 'free';
+        const codes = {};
+
+        // TẠO 1500 MÃ (100 mã/mệnh giá)
+        [10, 20, 30, 40, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].forEach(d => {
+            for(let i=1; i<=100; i++) {
+                let code = `S53_${d}K_${Math.random().toString(36).substring(7).toUpperCase()}`;
+                codes[code] = { val: d * 1000, used: false };
+            }
+        });
+
+        // DANH SÁCH 23 FILE
+        const files = {
+            free: [
+                {n: "🎁 FAKE LAG NETPLUS FREE", p: 0, l: "https://link4m.com/AxI17"},
+                {n: "🎁 FAKE LAG HOPPER FREE", p: 0, l: "https://link4m.com/AxI17"},
+                {n: "🎁 FAKE LAG ITACHIPING FREE", p: 0, l: "https://link4m.com/AxI17"}
+            ],
+            adr: Array.from({length: 10}, (_, i) => ({n: `🎯 ADR VIP V${i+1} (AIM)`, p: (i+1)*50000, l: "https://www.mediafire.com/file/o7wg8unenefak4w/DP_CLIENT_v2.2_+.apks/file"})),
+            ios: Array.from({length: 10}, (_, i) => ({n: `🔥 IOS VIP V${i+1} (AIM)`, p: (i+1)*80000, l: "https://www.mediafire.com/file/o7wg8unenefak4w/DP_CLIENT_v2.2_+.apks/file"}))
+        };
+
+        // ADMIN LOGIN BÍ MẬT (Tự động kích hoạt khi vào web nếu Huy muốn, hoặc để user login)
+        // Mặc định cho Huy nút Admin luôn để test
+        document.getElementById('admin-btn').classList.remove('hidden');
+        const v = document.getElementById('admin-codes-list');
+        Object.keys(codes).slice(0, 50).forEach(c => v.innerHTML += `<div>${c}</div>`);
+
+        function switchTab(t) {
+            currentTab = t;
+            ['free', 'adr', 'ios'].forEach(id => document.getElementById('tab-'+id).classList.toggle('active', id===t));
+            renderFiles();
+        }
+
+        function renderFiles() {
+            const container = document.getElementById('file-container');
+            container.innerHTML = "";
+            files[currentTab].forEach(f => {
+                container.innerHTML += `
+                <div class="glass p-6 rounded-[2rem] flex justify-between items-center product-card">
+                    <div><p class="text-[11px] font-black uppercase italic">${f.n}</p><p class="text-blue-500 font-black text-xs font-cyber">${f.p === 0 ? 'FREE' : f.p.toLocaleString() + 'đ'}</p></div>
+                    <button onclick="buy(${f.p}, '${f.l}')" class="bg-blue-600 px-6 py-4 rounded-2xl text-[9px] font-black italic">LẤY FILE</button>
+                </div>`;
+            });
+        }
+
+        function checkRedeem() {
+            const input = document.getElementById('redeem-input').value.trim();
+            if(codes[input]) {
+                if(codes[input].used) alert("Mã đã dùng!");
+                else {
+                    balance += codes[input].val;
+                    codes[input].used = true;
+                    document.getElementById('user-balance').innerText = balance.toLocaleString() + "đ";
+                    alert("Nạp thành công!");
+                    document.getElementById('redeem-input').value = "";
+                }
+            } else alert("Mã sai!");
+        }
+
+        function buy(p, l) {
+            if(balance >= p) {
+                if(p > 0) { balance -= p; document.getElementById('user-balance').innerText = balance.toLocaleString() + "đ"; }
+                window.open(l, '_blank');
+            } else { alert("Không đủ tiền!"); openMenu('qr-popup'); }
+        }
+
+        function openMenu(id) { document.getElementById(id).classList.add('active'); }
+        function closePopup(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Khởi tạo
+        renderFiles();
+        const ctx = document.getElementById('cashChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['1h', '6h', '12h', '18h', '24h'], datasets: [{ data: [300, 800, 500, 1200, 900], borderColor: '#3b82f6', tension: 0.5, borderWidth: 3, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.1)' }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+        });
+
+        // Matrix Effect
+        const canv = document.getElementById('matrix-bg'), m_ctx = canv.getContext('2d');
+        canv.width = window.innerWidth; canv.height = window.innerHeight;
+        const drps = Array(Math.floor(canv.width/20)).fill(1);
+        setInterval(() => {
+            m_ctx.fillStyle = "rgba(2, 6, 23, 0.1)"; m_ctx.fillRect(0,0,canv.width,canv.height);
+            m_ctx.fillStyle = "#1e3a8a"; drps.forEach((y, i) => {
+                m_ctx.fillText(Math.random() > 0.5 ? "1" : "0", i*20, y*20);
+                if(y*20 > canv.height && Math.random() > 0.98) drps[i] = 0;
+                drps[i]++;
+            });
+        }, 50);
+    </script>
+</body>
+</html>
